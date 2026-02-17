@@ -1,0 +1,29 @@
+using ChatServer.Hubs;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services
+builder.Services.AddSignalR();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", builder =>
+    {
+        builder.AllowAnyOrigin()
+               .AllowAnyMethod()
+               .AllowAnyHeader();
+    });
+});
+
+var app = builder.Build();
+
+// Configure middleware
+app.UseCors("AllowAll");
+
+// Map SignalR hub
+app.MapHub<ChatHub>("/chathub");
+
+// Run the server
+Console.WriteLine("SignalR Chat Server is running on http://localhost:5000");
+Console.WriteLine("Press Ctrl+C to stop the server");
+
+app.Run("http://localhost:5000");
